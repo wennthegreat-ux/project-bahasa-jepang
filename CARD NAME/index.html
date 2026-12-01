@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartu Siswa Bahasa Jepang — Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-badge">🇯🇵 日本語学生証 • ID Card Studio</div>
+      <h1>Generator Kartu Siswa Bahasa Jepang</h1>
+      <p>Kustomisasi nama, usia, program Jepang, dan foto 1:1 dengan tema Gunung Fuji &amp; Sakura.</p>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: Controls Panel -->
+      <section class="controls-panel" aria-label="Pengaturan Kartu">
+        <div class="panel-header">
+          <h2>Data Siswa</h2>
+          <button type="button" id="resetBtn" class="btn-ghost" title="Kembalikan ke contoh awal">
+            Reset Contoh
+          </button>
+        </div>
+
+        <form id="cardForm" class="card-form" autocomplete="off">
+          <!-- Photo Upload 1:1 -->
+          <div class="form-group">
+            <label for="photoInput">Foto Siswa (Rasio 1:1)</label>
+            <div class="photo-uploader">
+              <div class="photo-thumb" id="photoThumbPreview">
+                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <circle cx="32" cy="24" r="11" fill="#cbd5e1" />
+                  <path d="M14 52c0-9.941 8.059-18 18-18s18 8.059 18 18" fill="#cbd5e1" />
+                </svg>
+              </div>
+              <div class="photo-actions">
+                <label for="photoInput" class="btn-secondary upload-btn">
+                  Pilih Foto
+                </label>
+                <input type="file" id="photoInput" accept="image/*" hidden />
+                <button type="button" id="removePhotoBtn" class="btn-text" hidden>
+                  Hapus Foto
+                </button>
+                <span class="hint">Otomatis dipotong persegi 1:1</span>
+              </div>
+            </div>
+            <div class="photo-adjust" id="photoAdjust" hidden>
+              <label class="range-label">
+                <span>Zoom Foto</span>
+                <input type="range" id="photoZoom" min="1" max="2.4" step="0.05" value="1" />
+              </label>
+              <label class="range-label">
+                <span>Posisi Atas/Bawah</span>
+                <input type="range" id="photoOffsetY" min="-40" max="40" step="1" value="0" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Name -->
+          <div class="form-group">
+            <label for="nameInput">Nama Lengkap</label>
+            <input
+              type="text"
+              id="nameInput"
+              value="Joko Pramono"
+              placeholder="Contoh: Joko Pramono"
+              maxlength="36"
+            />
+          </div>
+
+          <!-- Japanese Name (Katakana) -->
+          <div class="form-group">
+            <div class="label-row">
+              <label for="nameJpInput">Nama Bahasa Jepang (Katakana)</label>
+              <button type="button" id="autoKatakanaBtn" class="btn-ghost-xs" title="Otomatis ubah dari Nama Lengkap">
+                Auto
+              </button>
+            </div>
+            <input
+              type="text"
+              id="nameJpInput"
+              value="ジョコ・プラモノ"
+              placeholder="Otomatis: ジョコ・プラモノ"
+              maxlength="40"
+            />
+          </div>
+
+          <!-- Age -->
+          <div class="form-group">
+            <label for="ageInput">Usia</label>
+            <div class="age-row">
+              <input
+                type="number"
+                id="ageInput"
+                value="22"
+                min="10"
+                max="80"
+                placeholder="22"
+              />
+              <span class="age-unit">Tahun</span>
+            </div>
+          </div>
+
+          <!-- Program Jepang -->
+          <div class="form-group">
+            <label for="programSelect">Program Jepang</label>
+            <select id="programSelect">
+              <option value="TOKUTEI GINOU (SSW)">TOKUTEI GINOU (SSW)</option>
+              <option value="MAGANG (JISSHUUSEI)">MAGANG (JISSHUUSEI)</option>
+              <option value="NIHONGO GAKKOU">NIHONGO GAKKOU</option>
+              <option value="KULIAH DI JEPANG">KULIAH DI JEPANG</option>
+              <option value="ENGINEER / GIJINKOKU">ENGINEER / GIJINKOKU</option>
+              <option value="CUSTOM">Program Custom (Ketik Sendiri)...</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="customProgramGroup" hidden>
+            <label for="customProgramInput">Nama Program Custom</label>
+            <input
+              type="text"
+              id="customProgramInput"
+              placeholder="Tulis nama program Jepang..."
+              maxlength="40"
+            />
+          </div>
+
+          <!-- Theme Accent -->
+          <div class="form-group">
+            <label>Nuansa Tema Jepang</label>
+            <div class="theme-pills" role="radiogroup" aria-label="Pilih Nuansa Tema">
+              <button type="button" class="theme-pill active" data-theme="sakura">
+                <span class="swatch swatch-sakura"></span> Sakura Pagi
+              </button>
+              <button type="button" class="theme-pill" data-theme="sunset">
+                <span class="swatch swatch-sunset"></span> Senja Fuji
+              </button>
+              <button type="button" class="theme-pill" data-theme="indigo">
+                <span class="swatch swatch-indigo"></span> Indigo Aizome
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="export-actions">
+          <button type="button" id="downloadBtn" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Download Kartu (PNG)
+          </button>
+          <button type="button" id="printBtn" class="btn-secondary">
+            Cetak / Print
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Live Card Preview -->
+      <section class="preview-panel" aria-label="Pratinjau Kartu">
+        <div class="preview-label">Pratinjau Langsung (Standar Kartu 85.6 × 54 mm)</div>
+
+        <div class="card-stage">
+          <article id="idCard" class="id-card theme-sakura" aria-label="Kartu Siswa Bahasa Jepang">
+            <!-- Japanese 3D Theme Background SVG (3D Mt. Fuji, Volumetric Sun/Clouds, 3D Sakura) -->
+            <svg class="card-bg-svg" viewBox="0 0 856 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" class="sky-stop-1" />
+                  <stop offset="55%" class="sky-stop-2" />
+                  <stop offset="100%" class="sky-stop-3" />
+                </linearGradient>
+                <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" class="sun-stop-1" stop-opacity="0.95" />
+                  <stop offset="65%" class="sun-stop-2" stop-opacity="0.65" />
+                  <stop offset="100%" class="sun-stop-2" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="sunCore" cx="42%" cy="38%" r="60%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.6" />
+                  <stop offset="45%" class="sun-stop-1" />
+                  <stop offset="100%" class="sun-stop-2" />
+                </radialGradient>
+
+                <!-- 3D Mount Fuji Gradients (Lit Left Slope vs Shaded Right Slope) -->
+                <linearGradient id="fujiLitGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+                  <stop offset="0%" class="fuji-lit-1" />
+                  <stop offset="55%" class="fuji-stop-1" />
+                  <stop offset="100%" class="fuji-stop-2" />
+                </linearGradient>
+                <linearGradient id="fujiShadeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" class="fuji-stop-1" />
+                  <stop offset="40%" class="fuji-stop-2" />
+                  <stop offset="100%" class="fuji-deep" />
+                </linearGradient>
+                <linearGradient id="snowLitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="100%" stop-color="#f1f5f9" />
+                </linearGradient>
+                <linearGradient id="snowShadeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e2e8f0" />
+                  <stop offset="100%" stop-color="#94a3b8" />
+                </linearGradient>
+
+                <!-- 3D Cloud Gradient -->
+                <linearGradient id="cloud3d" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0.65" />
+                </linearGradient>
+
+                <!-- 3D Sakura Petal Gradients -->
+                <radialGradient id="petal3dLight" cx="50%" cy="25%" r="75%">
+                  <stop offset="0%" stop-color="#fff5f8" />
+                  <stop offset="55%" stop-color="#ffb7c5" />
+                  <stop offset="100%" stop-color="#f43f5e" />
+                </radialGradient>
+                <radialGradient id="petal3dMid" cx="40%" cy="30%" r="75%">
+                  <stop offset="0%" stop-color="#ffe4ec" />
+                  <stop offset="60%" stop-color="#fda4af" />
+                  <stop offset="100%" stop-color="#e11d48" />
+                </radialGradient>
+                <linearGradient id="branch3d" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#8c5463" />
+                  <stop offset="50%" stop-color="#5a303c" />
+                  <stop offset="100%" stop-color="#3a1c24" />
+                </linearGradient>
+
+                <!-- Soft 3D Drop Shadows -->
+                <filter id="shadow3d" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1e1b4b" flood-opacity="0.22" />
+                </filter>
+                <filter id="sakuraShadow" x="-25%" y="-25%" width="150%" height="150%">
+                  <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#881337" flood-opacity="0.28" />
+                </filter>
+
+                <pattern id="seigaiha" width="60" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M0 30 A30 30 0 0 1 60 30 M10 30 A20 20 0 0 1 50 30 M20 30 A10 10 0 0 1 40 30" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.1" />
+                  <path d="M-30 15 A30 30 0 0 1 30 15 M-20 15 A20 20 0 0 1 20 15 M-10 15 A10 10 0 0 1 10 15" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.1" />
+                  <path d="M30 15 A30 30 0 0 1 90 15 M40 15 A20 20 0 0 1 80 15 M50 15 A10 10 0 0 1 70 15" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.1" />
+                </pattern>
+              </defs>
+
+              <!-- Sky -->
+              <rect width="856" height="540" fill="url(#skyGrad)" />
+              <rect width="856" height="540" fill="url(#seigaiha)" class="pattern-color" />
+
+              <!-- Volumetric Rising Sun -->
+              <circle cx="628" cy="238" r="165" fill="url(#sunGlow)" />
+              <circle cx="628" cy="238" r="92" fill="url(#sunCore)" opacity="0.95" />
+
+              <!-- Distant 3D Foothills -->
+              <path d="M0 445 Q175 392 355 442 T715 426 L856 442 L856 540 L0 540 Z" class="hill-back" opacity="0.42" />
+
+              <!-- 3D Mount Fuji (Base + Lit Left + Shaded Right Ridge) -->
+              <g filter="url(#shadow3d)">
+                <!-- Lit Left Slope -->
+                <path
+                  d="M310 540 C420 468 502 332 566 228 C582 204 594 198 618 198 L616 540 Z"
+                  fill="url(#fujiLitGrad)"
+                />
+                <!-- Shaded Right Slope -->
+                <path
+                  d="M618 198 C642 198 654 204 670 228 C734 332 812 465 900 540 L616 540 Z"
+                  fill="url(#fujiShadeGrad)"
+                />
+                <!-- Subtle Ridge Highlight -->
+                <path d="M618 198 C610 295 604 410 598 540" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3" fill="none" />
+
+                <!-- 3D Faceted Snow Cap (Lit Left) -->
+                <path
+                  d="M566 228 C582 204 594 198 618 198 L616 284 C598 270 586 292 568 284 C552 276 542 288 529 292 C541 273 554 250 566 228 Z"
+                  fill="url(#snowLitGrad)"
+                />
+                <!-- 3D Faceted Snow Cap (Shaded Right) -->
+                <path
+                  d="M618 198 C642 198 654 204 670 228 C684 251 696 271 709 290 C688 281 674 297 655 284 C640 274 628 294 616 284 Z"
+                  fill="url(#snowShadeGrad)"
+                />
+              </g>
+
+              <!-- 3D Volumetric Clouds around Fuji -->
+              <g filter="url(#shadow3d)" opacity="0.9">
+                <path d="M405 408 Q425 382 462 390 Q495 368 538 386 Q572 380 592 406 Z" fill="url(#cloud3d)" />
+                <path d="M610 432 Q638 404 678 412 Q718 390 762 412 Q798 408 820 434 Z" fill="url(#cloud3d)" />
+              </g>
+
+              <!-- 3D Sakura Branch -->
+              <g filter="url(#sakuraShadow)">
+                <path d="M862 90 Q762 114 676 152 Q630 172 584 170" stroke="url(#branch3d)" stroke-width="8" fill="none" stroke-linecap="round" />
+                <path d="M746 124 Q716 88 680 74" stroke="url(#branch3d)" stroke-width="4.5" fill="none" stroke-linecap="round" />
+                <path d="M674 154 Q644 190 612 204" stroke="url(#branch3d)" stroke-width="4" fill="none" stroke-linecap="round" />
+              </g>
+
+              <!-- 3D Sakura Blossoms (Layered Petals + Shadows + Glowing Stamens) -->
+              <g id="sakuraFlowers" filter="url(#sakuraShadow)">
+                <!-- Blossom 1 (Large Foreground) -->
+                <g transform="translate(766, 116) scale(1.18) rotate(12)">
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dLight)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dMid)" transform="rotate(72)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dLight)" transform="rotate(144)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dMid)" transform="rotate(216)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dLight)" transform="rotate(288)" />
+                  <circle r="4.5" fill="#9f1239" />
+                  <circle r="2" cy="-5" fill="#fde047" />
+                  <circle r="2" cx="4.8" cy="-1.5" fill="#fde047" />
+                  <circle r="2" cx="-4.8" cy="-1.5" fill="#fde047" />
+                  <circle r="2" cx="3" cy="4.2" fill="#fde047" />
+                  <circle r="2" cx="-3" cy="4.2" fill="#fde047" />
+                </g>
+
+                <!-- Blossom 2 (Top Left of Branch) -->
+                <g transform="translate(686, 78) scale(0.88) rotate(-18)">
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dMid)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dLight)" transform="rotate(72)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dMid)" transform="rotate(144)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dLight)" transform="rotate(216)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dMid)" transform="rotate(288)" />
+                  <circle r="4" fill="#9f1239" />
+                  <circle r="1.8" cy="-4.5" fill="#fde047" />
+                  <circle r="1.8" cx="4.2" cy="1.5" fill="#fde047" />
+                  <circle r="1.8" cx="-4.2" cy="1.5" fill="#fde047" />
+                </g>
+
+                <!-- Blossom 3 (Mid Branch) -->
+                <g transform="translate(646, 158) scale(1.02) rotate(26)">
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dLight)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dMid)" transform="rotate(72)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dLight)" transform="rotate(144)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dMid)" transform="rotate(216)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dLight)" transform="rotate(288)" />
+                  <circle r="4.2" fill="#9f1239" />
+                  <circle r="1.8" cy="-4.5" fill="#fde047" />
+                  <circle r="1.8" cx="4.2" cy="1.5" fill="#fde047" />
+                  <circle r="1.8" cx="-4.2" cy="1.5" fill="#fde047" />
+                </g>
+
+                <!-- Blossom 4 (Far Right) -->
+                <g transform="translate(816, 168) scale(0.76) rotate(40)">
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dMid)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dLight)" transform="rotate(72)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dMid)" transform="rotate(144)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dLight)" transform="rotate(216)" />
+                  <path d="M0-20 C7-17 10-7 0 0 C-10-7 -7-17 0-20 Z" fill="url(#petal3dMid)" transform="rotate(288)" />
+                  <circle r="4" fill="#9f1239" />
+                  <circle r="1.6" cy="-4" fill="#fde047" />
+                  <circle r="1.6" cx="3.8" cy="1.5" fill="#fde047" />
+                  <circle r="1.6" cx="-3.8" cy="1.5" fill="#fde047" />
+                </g>
+
+                <!-- 3D Floating Petals -->
+                <path d="M518 140 C528 132 538 142 528 152 C520 149 516 144 518 140 Z" fill="url(#petal3dLight)" />
+                <path d="M456 226 C466 218 476 228 466 238 C458 235 454 230 456 226 Z" fill="url(#petal3dMid)" />
+                <path d="M776 284 C786 276 796 286 786 296 C778 293 774 288 776 284 Z" fill="url(#petal3dLight)" />
+                <path d="M138 474 C150 466 160 476 148 488 C140 485 136 479 138 474 Z" fill="url(#petal3dLight)" />
+                <path d="M310 494 C320 486 330 496 318 506 C311 504 308 499 310 494 Z" fill="url(#petal3dMid)" />
+              </g>
+            </svg>
+
+            <!-- Card Content Overlay -->
+            <div class="card-inner">
+              <!-- Top Header Bar -->
+              <header class="card-header">
+                <div class="title-block">
+                  <div class="card-title-id">KARTU SISWA BAHASA JEPANG</div>
+                  <div class="card-title-jp">日本語学生証 • <span class="title-jp-sub">にほんご がくせいしょう</span></div>
+                </div>
+
+                <!-- Corner Flags: Indonesia & Japan -->
+                <div class="corner-flags" aria-label="Bendera Indonesia dan Jepang">
+                  <div class="flag-item" title="Indonesia">
+                    <svg viewBox="0 0 36 24" class="flag-svg">
+                      <rect width="36" height="12" fill="#dc2626" />
+                      <rect y="12" width="36" height="12" fill="#ffffff" />
+                    </svg>
+                  </div>
+                  <span class="flag-link">×</span>
+                  <div class="flag-item" title="Jepang">
+                    <svg viewBox="0 0 36 24" class="flag-svg">
+                      <rect width="36" height="24" fill="#ffffff" />
+                      <circle cx="18" cy="12" r="7" fill="#bc002d" />
+                    </svg>
+                  </div>
+                </div>
+              </header>
+
+              <!-- Main Body: 1:1 Photo + Info -->
+              <div class="card-body">
+                <div class="photo-frame-wrapper">
+                  <div class="photo-frame" id="cardPhotoFrame">
+                    <div class="photo-placeholder" id="cardPhotoPlaceholder">
+                      <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                        <circle cx="40" cy="30" r="14" fill="currentColor" opacity="0.45" />
+                        <path d="M16 68c0-13.255 10.745-24 24-24s24 10.745 24 24" fill="currentColor" opacity="0.45" />
+                      </svg>
+                      <span>FOTO 1:1</span>
+                    </div>
+                    <img id="cardPhotoImg" alt="Foto Siswa" hidden />
+                  </div>
+                  <div class="photo-caption">写真 • FOTO</div>
+                </div>
+
+                <div class="info-column">
+                  <div class="info-block">
+                    <div class="info-label">
+                      <span>NAMA LENGKAP</span>
+                      <span class="jp-label">氏名</span>
+                    </div>
+                    <div class="info-value name-value" id="cardName">Joko Pramono</div>
+                    <div class="name-jp" id="cardNameJp">ジョコ・プラモノ</div>
+                  </div>
+
+                  <div class="info-row">
+                    <div class="info-block age-block">
+                      <div class="info-label">
+                        <span>USIA</span>
+                        <span class="jp-label">年齢</span>
+                      </div>
+                      <div class="info-value" id="cardAge">22 Tahun <span class="jp-inline">(22歳)</span></div>
+                    </div>
+                  </div>
+
+                  <div class="info-block program-block">
+                    <div class="info-label">
+                      <span>PROGRAM JEPANG</span>
+                      <span class="jp-label">プログラム</span>
+                    </div>
+                    <div class="program-badge" id="cardProgram">
+                      <span class="program-main">TOKUTEI GINOU (SSW)</span>
+                      <span class="program-jp">特定技能</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer Strip -->
+              <footer class="card-footer">
+                <span class="footer-note">🇮🇩 Indonesia — Japan Language &amp; Career Program 🇯🇵</span>
+                <span class="footer-hanko" aria-hidden="true">合格</span>
+              </footer>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
